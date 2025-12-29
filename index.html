@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>أوقات العالم ومواقيت الصلاة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  font-family: Tahoma, Arial;
+  background:#eef2f7;
+  margin:0;
+  padding:20px;
+}
+.container{
+  max-width:900px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+h1,h2{text-align:center}
+select{
+  width:100%;
+  padding:12px;
+  font-size:16px;
+  margin-bottom:15px;
+}
+.card{
+  background:#f9fafc;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #ddd;
+  padding:8px 0;
+}
+.row:last-child{border:none}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🌍 أوقات العالم</h1>
+
+<select id="city">
+<option value="Cairo,Egypt">القاهرة - مصر</option>
+<option value="Makkah,Saudi Arabia">مكة - السعودية</option>
+<option value="Medina,Saudi Arabia">المدينة - السعودية</option>
+<option value="Riyadh,Saudi Arabia">الرياض</option>
+<option value="Dubai,UAE">دبي</option>
+<option value="London,UK">لندن</option>
+<option value="New York,USA">نيويورك</option>
+</select>
+
+<div class="card" id="time"></div>
+<div class="card" id="season"></div>
+
+<h2>🕌 مواقيت الصلاة</h2>
+<div class="card" id="prayers">تحميل...</div>
+</div>
+
+<script>
+const citySel=document.getElementById("city");
+const timeBox=document.getElementById("time");
+const seasonBox=document.getElementById("season");
+const prayersBox=document.getElementById("prayers");
+
+function season(m){
+ if(m>=2&&m<=4) return "🌸 ربيع";
+ if(m>=5&&m<=7) return "☀️ صيف";
+ if(m>=8&&m<=10) return "🍂 خريف";
+ return "❄️ شتاء";
+}
+
+function update(){
+ const d=new Date();
+ timeBox.innerHTML=`
+ ⏰ الوقت: <b>${d.toLocaleTimeString()}</b><br>
+ 📅 التاريخ: <b>${d.toLocaleDateString()}</b>
+ `;
+ seasonBox.innerHTML="الفصل الحالي: <b>"+season(d.getMonth())+"</b>";
+}
+setInterval(update,1000);
+update();
+
+async function prayers(){
+ const [city,country]=citySel.value.split(",");
+ const d=new Date();
+ const date=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;
+ const res=await fetch(`https://api.aladhan.com/v1/timingsByCity/${date}?city=${city}&country=${country}&method=5`);
+ const data=await res.json();
+ const t=data.data.timings;
+
+ prayersBox.innerHTML=`
+ <div class="row"><span>الفجر</span><span>${t.Fajr}</span></div>
+ <div class="row"><span>الشروق</span><span>${t.Sunrise}</span></div>
+ <div class="row"><span>الظهر</span><span>${t.Dhuhr}</span></div>
+ <div class="row"><span>العصر</span><span>${t.Asr}</span></div>
+ <div class="row"><span>المغرب</span><span>${t.Maghrib}</span></div>
+ <div class="row"><span>العشاء</span><span>${t.Isha}</span></div>
+ `;
+}
+citySel.onchange=prayers;
+prayers();
+</script>
+
+</body>
+</html>
